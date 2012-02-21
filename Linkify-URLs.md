@@ -21,7 +21,7 @@ linkify_urls = lambda do |env|
 	node = env[:node]
 	return unless node.text?
 	return if has_anchor_ancestor(node)
-	url_reference = node.text.match(/(\s|^|\()(https?:\/\/[^\s\)\]]*)/i)
+	url_reference = node.text.match(/(\s|^|\()(https?:\/\/[^\s)\]]*)/i)
 	return if url_reference.nil?
 	resulting_nodes = replace_text_with_link(node, url_reference[2], url_reference[2], url_reference[2])
 	# sanitize the new nodes ourselves; they won't be picked up otherwise.
