@@ -1,3 +1,5 @@
+**Note:** The contents of this wiki are community-contributed, and have not been reviewed or verified by Sanitize's author. Code samples provided here may be outdated or broken, so please use with care.
+
 Basic Transformers
 ------------------
 
