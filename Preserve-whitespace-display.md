@@ -13,18 +13,35 @@ def replace_text_with_node(node, text, node_to_insert)
 		return [node, node.next_sibling, node.next_sibling.next_sibling]
 end
 
+def has_ancestor(node, ancestor_node_name)
+	until node.nil?
+		return true if node.name == ancestor_node_name
+		node = node.parent
+	end
+	return false
+end
+
+def element_is_block(node)
+	return false if node.nil?
+	# https://github.com/rgrove/sanitize/issues/108
+	d = Nokogiri::HTML::ElementDescription[node.name]
+	return !d.nil? && d.block?
+end
+
 fix_whitespace = lambda do |env|
 	node = env[:node]
 	return unless node.text?
-	node.content = node.content.lstrip if node.previous_sibling.nil? or (!node.previous_sibling.description.nil? and node.previous_sibling.description.block?)
-	node.content = node.content.rstrip if node.next_sibling.nil? or (!node.next_sibling.description.nil? and node.next_sibling.description.block?)
+	return if has_ancestor(node, 'pre')
+	node.content = node.content.lstrip if element_is_block(node.previous_sibling)
+	node.content = node.content.rstrip if element_is_block(node.next_sibling)
 	return if node.text.empty?
 	return unless node.text.include?("\n")
 	resulting_nodes = replace_text_with_node(node, "\n", Nokogiri::XML::Node.new('br', node.document))
+	# not required in Sanitize 3
 	# sanitize the new nodes ourselves; they won't be picked up otherwise.
-	resulting_nodes.delete(node)
-	resulting_nodes.each do |new_node|
-		Sanitize.clean_node!(new_node, env[:config])
-	end
+#	resulting_nodes.delete(node)
+#	resulting_nodes.each do |new_node|
+#		Sanitize.clean_node!(new_node, env[:config])
+#	end
 end
 ```
