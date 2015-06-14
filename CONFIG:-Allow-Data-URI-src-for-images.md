@@ -1,0 +1,10 @@
+In order to support Data URIs, just add the protocol to the config. For example:
+
+```
+# Create a customized copy of the Relaxed config, adding data to the
+# existing whitelisted protocols.
+Sanitize.fragment(html, Sanitize::Config.merge(Sanitize::Config::RELAXED,
+  :protocols => { 
+    'img' => { 'src' => ['http', 'https', 'data', :relative] } 
+  }
+))
