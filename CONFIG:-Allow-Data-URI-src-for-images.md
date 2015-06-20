@@ -8,3 +8,6 @@ Sanitize.fragment(html, Sanitize::Config.merge(Sanitize::Config::RELAXED,
     'img' => { 'src' => ['http', 'https', 'data', :relative] } 
   }
 ))
+```
+
+NOTE: The use of string keys (instead of symbols `img:`) is critical for the merge to apply properly.
